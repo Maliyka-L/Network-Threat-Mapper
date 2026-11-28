@@ -25,6 +25,8 @@ from detections.mitre_mapping import add_mitre_mappings
 from reports.json_export import export_json
 from reports.executive_summary import generate_summary
 from reports.text_report import save_text_report
+from network.graph_builder import build_graph
+
 
 # Read the command line options
 def get_arguments():
@@ -299,6 +301,14 @@ def main():
     print()
 
     print(executive_summary)
+    print()
+
+    graph = build_graph(connections)
+
+    print("Network Graph")
+    print("-" * 25)
+    print(f"Nodes: {len(graph['nodes'])}")
+    print(f"Edges: {len(graph['edges'])}")
     print()
 
     report_file = save_text_report(
