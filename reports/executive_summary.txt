@@ -1,0 +1,7 @@
+Packets Analysed: 28,637
+Connections Identified: 500
+High Severity Alerts: 4
+Medium Severity Alerts: 0
+Low Severity Alerts: 0
+Overall Risk Score: 80/100
+Overall Risk Level: HIGH

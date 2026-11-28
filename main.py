@@ -24,6 +24,7 @@ from detections.alert_summary import get_alert_summary
 from detections.mitre_mapping import add_mitre_mappings
 from reports.json_export import export_json
 from reports.executive_summary import generate_summary
+from reports.text_report import save_text_report
 
 # Read the command line options
 def get_arguments():
@@ -295,6 +296,18 @@ def main():
     print("Executive Summary")
     print("-" * 25)
     print(executive_summary)
+    print()
+
+    print(executive_summary)
+    print()
+
+    report_file = save_text_report(
+        executive_summary
+    )
+
+    print("Report Export")
+    print("-" * 25)
+    print(f"Text report saved: {report_file}")
     print()
 
     # Select top connections for display
