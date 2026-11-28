@@ -23,6 +23,7 @@ from detections.brute_force import detect_brute_force
 from detections.alert_summary import get_alert_summary
 from detections.mitre_mapping import add_mitre_mappings
 from reports.json_export import export_json
+from reports.executive_summary import generate_summary
 
 # Read the command line options
 def get_arguments():
@@ -282,6 +283,18 @@ def main():
     else:
         print("Risk Level: LOW")
 
+    print()
+
+    executive_summary = generate_summary(
+        len(packets),
+        len(connections),
+        summary,
+        risk_score
+    )
+
+    print("Executive Summary")
+    print("-" * 25)
+    print(executive_summary)
     print()
 
     # Select top connections for display
