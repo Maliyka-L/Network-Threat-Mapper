@@ -26,7 +26,7 @@ from reports.json_export import export_json
 from reports.executive_summary import generate_summary
 from reports.text_report import save_text_report
 from network.graph_builder import build_graph
-
+from network.graph_export import export_graph
 
 # Read the command line options
 def get_arguments():
@@ -304,6 +304,13 @@ def main():
     print()
 
     graph = build_graph(connections)
+
+    graph_file = export_graph(graph)
+
+    print("Graph Export")
+    print("-" * 25)
+    print(f"Graph saved: {graph_file}")
+    print()
 
     print("Network Graph")
     print("-" * 25)
