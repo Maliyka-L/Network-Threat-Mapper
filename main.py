@@ -27,6 +27,7 @@ from reports.executive_summary import generate_summary
 from reports.text_report import save_text_report
 from network.graph_builder import build_graph
 from network.graph_export import export_graph
+from network.graph_visualiser import generate_graph_image
 
 # Read the command line options
 def get_arguments():
@@ -306,6 +307,12 @@ def main():
     graph = build_graph(connections)
 
     graph_file = export_graph(graph)
+    graph_image = generate_graph_image(graph)
+
+    print("Graph Visualisation")
+    print("-" * 25)
+    print(f"Image saved: {graph_image}")
+    print()
 
     print("Graph Export")
     print("-" * 25)
