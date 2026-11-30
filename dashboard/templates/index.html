@@ -5,94 +5,105 @@
 
     <style>
 
-    body {
-        font-family: Arial, sans-serif;
-        background: #f4f6f9;
-        margin: 40px;
-    }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 40px;
+        }
 
-    h1 {
-        color: #1f2937;
-        margin-bottom: 30px;
-    }
+        h1 {
+            color: #1f2937;
+            margin-bottom: 30px;
+        }
 
-    h2 {
-        color: #1f2937;
-        margin-top: 40px;
-    }
+        h2 {
+            color: #1f2937;
+            margin-top: 40px;
+        }
 
-    .container {
-        display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
-    }
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
 
-    .card {
+        .card {
+            background: white;
+            padding: 20px;
+            width: 220px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .medium {
+            color: #f59e0b;
+        }
+
+        .low {
+            color: #16a34a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1f2937;
+            color: white;
+        }
+
+        .severity-high {
+            color: white;
+            background: #dc2626;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .chart-card {
         background: white;
         padding: 20px;
-        width: 220px;
+        margin-top: 20px;
         border-radius: 12px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        transition: transform 0.2s ease;
-    }
 
-    .card:hover {
-        transform: translateY(-4px);
-    }
+        width: 500px;
+        height: 350px;
+        }
 
-    .value {
-        font-size: 32px;
-        font-weight: bold;
-        margin-top: 10px;
-    }
-
-    .high {
-        color: #dc2626;
-    }
-
-    .medium {
-        color: #f59e0b;
-    }
-
-    .low {
-        color: #16a34a;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-        background: white;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    }
-
-    th,
-    td {
-        padding: 15px;
-        border: 1px solid #ddd;
-        text-align: left;
-    }
-
-    th {
-        background: #1f2937;
-        color: white;
-    }
-
-    .severity-high {
-        color: white;
-        background: #dc2626;
-        padding: 5px 10px;
-        border-radius: 6px;
-        font-weight: bold;
-    }
-
-    footer {
-        margin-top: 40px;
-        color: #666;
-        font-size: 14px;
-    }
-
-</style>
+    </style>
 
 </head>
 <body>
@@ -150,21 +161,78 @@
 
     {% for alert in alerts %}
     <tr>
+
         <td>
-        <span class="severity-high">
-        {{ alert.severity }}
-        </span>
+            <span class="severity-high">
+                {{ alert.severity }}
+            </span>
         </td>
+
         <td>{{ alert.type }}</td>
-        <td>{{ alert.mitre }}</td>
+
+        <td>
+            {% if alert.mitre %}
+                {{ alert.mitre }}
+            {% elif alert.mitre_id %}
+                {{ alert.mitre_id }}
+            {% else %}
+                N/A
+            {% endif %}
+        </td>
+
     </tr>
     {% endfor %}
 
 </table>
 
+<h2>Protocol Distribution</h2>
+
+<div class="chart-card">
+    <canvas id="protocolChart"></canvas>
+</div>
+
 <footer>
     Network Threat Mapper • Cybersecurity Analysis Dashboard
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById('protocolChart');
+
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: [
+            'TCP',
+            'UDP',
+            'ICMP'
+        ],
+        datasets: [{
+            data: [
+                13847,
+                14591,
+                6
+            ],
+            backgroundColor: [
+                '#2563eb',
+                '#16a34a',
+                '#dc2626'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+</script>
 
 </body>
 </html>
