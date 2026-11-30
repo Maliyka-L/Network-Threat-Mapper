@@ -5,68 +5,94 @@
 
     <style>
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 40px;
-        }
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 40px;
+    }
 
-        h1 {
-            color: #1f2937;
-        }
+    h1 {
+        color: #1f2937;
+        margin-bottom: 30px;
+    }
 
-        .container {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
+    h2 {
+        color: #1f2937;
+        margin-top: 40px;
+    }
 
-        .card {
-            background: white;
-            padding: 20px;
-            width: 200px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
+    .container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
 
-        .value {
-            font-size: 28px;
-            font-weight: bold;
-            margin-top: 10px;
-        }
+    .card {
+        background: white;
+        padding: 20px;
+        width: 220px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: transform 0.2s ease;
+    }
 
-        .high {
-            color: #dc2626;
-        }
+    .card:hover {
+        transform: translateY(-4px);
+    }
 
-        .medium {
-            color: #f59e0b;
-        }
+    .value {
+        font-size: 32px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
 
-        .low {
-            color: #16a34a;
-        }
+    .high {
+        color: #dc2626;
+    }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 30px;
-            background: white;
-        }
+    .medium {
+        color: #f59e0b;
+    }
 
-        th,
-        td {
-            padding: 15px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
+    .low {
+        color: #16a34a;
+    }
 
-        th {
-            background: #1f2937;
-            color: white;
-        }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
 
-    </style>
+    th,
+    td {
+        padding: 15px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    th {
+        background: #1f2937;
+        color: white;
+    }
+
+    .severity-high {
+        color: white;
+        background: #dc2626;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: bold;
+    }
+
+    footer {
+        margin-top: 40px;
+        color: #666;
+        font-size: 14px;
+    }
+
+</style>
 
 </head>
 <body>
@@ -124,13 +150,21 @@
 
     {% for alert in alerts %}
     <tr>
-        <td>{{ alert.severity }}</td>
+        <td>
+        <span class="severity-high">
+        {{ alert.severity }}
+        </span>
+        </td>
         <td>{{ alert.type }}</td>
         <td>{{ alert.mitre }}</td>
     </tr>
     {% endfor %}
 
 </table>
+
+<footer>
+    Network Threat Mapper • Cybersecurity Analysis Dashboard
+</footer>
 
 </body>
 </html>
