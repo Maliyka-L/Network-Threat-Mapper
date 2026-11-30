@@ -2,16 +2,96 @@
 <html>
 <head>
     <title>Network Threat Mapper</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 40px;
+        }
+
+        h1 {
+            color: #1f2937;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .high {
+            color: #dc2626;
+        }
+
+        .medium {
+            color: #f59e0b;
+        }
+
+        .low {
+            color: #16a34a;
+        }
+
+    </style>
+
 </head>
 <body>
 
-    <h1>Network Threat Mapper</h1>
+<h1>Network Threat Mapper Dashboard</h1>
 
-    <p>Risk Score: {{ dashboard.risk_score }}</p>
-    <p>Risk Level: {{ dashboard.risk_level }}</p>
-    <p>Packets: {{ dashboard.packets }}</p>
-    <p>Connections: {{ dashboard.connections }}</p>
-    <p>Alerts: {{ dashboard.alerts }}</p>
+<div class="container">
+
+    <div class="card">
+        <h3>Risk Score</h3>
+        <div class="value">
+            {{ dashboard.risk_score }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Risk Level</h3>
+        <div class="value high">
+            {{ dashboard.risk_level }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Packets</h3>
+        <div class="value">
+            {{ dashboard.packets }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Connections</h3>
+        <div class="value">
+            {{ dashboard.connections }}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Alerts</h3>
+        <div class="value">
+            {{ dashboard.alerts }}
+        </div>
+    </div>
+
+</div>
 
 </body>
 </html>
