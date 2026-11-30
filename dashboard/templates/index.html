@@ -47,6 +47,25 @@
             color: #16a34a;
         }
 
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1f2937;
+            color: white;
+        }
+
     </style>
 
 </head>
@@ -92,6 +111,26 @@
     </div>
 
 </div>
+
+<h2>Threat Alerts</h2>
+
+<table>
+
+    <tr>
+        <th>Severity</th>
+        <th>Alert Type</th>
+        <th>MITRE</th>
+    </tr>
+
+    {% for alert in alerts %}
+    <tr>
+        <td>{{ alert.severity }}</td>
+        <td>{{ alert.type }}</td>
+        <td>{{ alert.mitre }}</td>
+    </tr>
+    {% endfor %}
+
+</table>
 
 </body>
 </html>

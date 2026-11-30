@@ -14,9 +14,18 @@ def home():
         "alerts": 4
     }
 
+    alert_data = [
+        {
+            "severity": "HIGH",
+            "type": "Port Scan",
+            "mitre": "T1046"
+        }
+    ]
+
     return render_template(
         "index.html",
-        dashboard=dashboard_data
+        dashboard=dashboard_data,
+        alerts=alert_data
     )
 
 
