@@ -258,11 +258,16 @@ def main():
     print(f"LOW: {summary['LOW']}")
     print()
 
+    summary = get_alert_summary(alerts)
+
+    risk_score = calculate_risk_score(alerts)
+
     report_data = {
-        "packet_count": len(packets),
-        "connection_count": len(connections),
-        "alerts": alerts,
-        "alert_summary": summary
+    "packet_count": len(packets),
+    "connection_count": len(connections),
+    "alerts": alerts,
+    "alert_summary": summary,
+    "risk_score": risk_score
     }
 
     output_file = export_json(report_data)
@@ -273,7 +278,6 @@ def main():
     print()
 
     # Calculate risk score
-    risk_score = calculate_risk_score(alerts)
 
     print("Risk Score")
     print("-" * 25)
