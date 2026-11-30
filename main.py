@@ -28,6 +28,7 @@ from reports.text_report import save_text_report
 from network.graph_builder import build_graph
 from network.graph_export import export_graph
 from network.graph_visualiser import generate_graph_image
+from dashboard.dashboard_data import build_dashboard_data
 
 # Read the command line options
 def get_arguments():
@@ -323,6 +324,19 @@ def main():
     print("-" * 25)
     print(f"Nodes: {len(graph['nodes'])}")
     print(f"Edges: {len(graph['edges'])}")
+    print()
+
+    dashboard_data = build_dashboard_data(
+    risk_score,
+    len(packets),
+    len(connections),
+    summary,
+    graph
+)
+
+    print("Dashboard Data")
+    print("-" * 25)
+    print(dashboard_data)
     print()
 
     report_file = save_text_report(
