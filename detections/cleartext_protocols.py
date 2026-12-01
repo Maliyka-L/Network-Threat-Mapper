@@ -2,6 +2,7 @@
 Detect cleartext protocols.
 """
 
+# Protocols that send data without encryption
 CLEAR_TEXT_PORTS = {
     21: "FTP",
     23: "Telnet",
@@ -9,21 +10,34 @@ CLEAR_TEXT_PORTS = {
 }
 
 
+# Find hosts using unencrypted protocols
 def detect_cleartext_protocols(connections):
 
-    alerts = []
+    # One alert per host and protocol, not per connection
+    grouped = {}
 
     for connection in connections:
 
         port = connection["port"]
 
-        if port in CLEAR_TEXT_PORTS:
+        # Skip encrypted or unknown traffic
+        if port not in CLEAR_TEXT_PORTS:
+            continue
 
-            alerts.append({
+        key = (connection["src"], port)
+
+        # Create the alert the first time a host uses the protocol
+        if key not in grouped:
+            grouped[key] = {
                 "severity": "MEDIUM",
                 "type": "Cleartext Protocol",
                 "protocol": CLEAR_TEXT_PORTS[port],
-                "port": port
-            })
+                "source": connection["src"],
+                "port": port,
+                "destinations": 0
+            }
 
-    return alerts
+        # Count how many places the host sent it to
+        grouped[key]["destinations"] += 1
+
+    return list(grouped.values())

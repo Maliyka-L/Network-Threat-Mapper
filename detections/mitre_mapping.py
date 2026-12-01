@@ -2,6 +2,7 @@
 MITRE ATT&CK mappings for detections.
 """
 
+# MITRE ATT&CK technique for each alert type
 MITRE_MAPPINGS = {
     "Port Scan": {
         "technique": "T1046",
@@ -22,16 +23,19 @@ MITRE_MAPPINGS = {
 }
 
 
+# Add the MITRE technique to each alert
 def add_mitre_mappings(alerts):
 
     enriched_alerts = []
 
     for alert in alerts:
 
+        # Copy the alert so the original isn't changed
         mapped_alert = dict(alert)
 
         alert_type = alert["type"]
 
+        # Add the technique ID and name if there's a match
         if alert_type in MITRE_MAPPINGS:
 
             mapped_alert["mitre_id"] = (

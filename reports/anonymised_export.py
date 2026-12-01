@@ -5,14 +5,18 @@ Anonymise exported findings.
 from utils.anonymiser import Anonymiser
 
 
-def anonymise_alerts(alerts):
+# Replace IP addresses in alerts with labels
+def anonymise_alerts(alerts, anonymiser=None):
 
-    anonymiser = Anonymiser()
+    # Share one anonymiser so labels match across the output
+    if anonymiser is None:
+        anonymiser = Anonymiser()
 
     cleaned_alerts = []
 
     for alert in alerts:
 
+        # Copy the alert so the original isn't changed
         new_alert = dict(alert)
 
         if "source" in new_alert:

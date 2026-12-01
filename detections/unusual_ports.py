@@ -2,14 +2,10 @@
 Detect unusual port usage.
 """
 
-SUSPICIOUS_PORTS = {
-    4444,
-    5555,
-    1337,
-    31337
-}
+from config import SUSPICIOUS_PORTS
 
 
+# Find traffic to known suspicious ports
 def detect_unusual_ports(connections):
 
     alerts = []
@@ -18,6 +14,7 @@ def detect_unusual_ports(connections):
 
         port = connection["port"]
 
+        # Raise a low alert for each match
         if port in SUSPICIOUS_PORTS:
 
             alerts.append({

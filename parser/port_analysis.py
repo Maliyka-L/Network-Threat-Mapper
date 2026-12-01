@@ -3,6 +3,7 @@ Port analysis functions.
 """
 
 
+# Count connections for each destination port
 def get_top_ports(connections):
 
     ports = {}
@@ -11,6 +12,7 @@ def get_top_ports(connections):
 
         port = connection["port"]
 
+        # Skip traffic without a port, such as ICMP
         if port is None:
             continue
 
@@ -19,6 +21,7 @@ def get_top_ports(connections):
 
         ports[port] += 1
 
+    # Most used ports first
     return sorted(
         ports.items(),
         key=lambda item: item[1],

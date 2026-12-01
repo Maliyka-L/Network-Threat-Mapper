@@ -3,6 +3,7 @@ Alert summary functions.
 """
 
 
+# Count alerts by severity
 def get_alert_summary(alerts):
 
     summary = {
@@ -11,6 +12,7 @@ def get_alert_summary(alerts):
         "LOW": 0
     }
 
+    # Add each alert to its severity count
     for alert in alerts:
 
         severity = alert["severity"]

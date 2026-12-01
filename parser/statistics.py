@@ -3,6 +3,7 @@ Traffic statistics functions.
 """
 
 
+# Count packets for each protocol
 def get_protocol_statistics(connections):
 
     protocol_counts = {}

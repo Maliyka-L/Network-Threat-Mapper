@@ -7,10 +7,13 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 
+# Draw the network graph and save it as an image
 def generate_graph_image(graph):
 
+    # Make the reports folder if it doesn't exist
     os.makedirs("reports", exist_ok=True)
 
+    # Build the graph in NetworkX
     network = nx.Graph()
 
     for node in graph["nodes"]:
@@ -22,6 +25,7 @@ def generate_graph_image(graph):
             edge["target"]
         )
 
+    # Draw without labels so no IP addresses show
     plt.figure(figsize=(10, 8))
 
     nx.draw_networkx(
@@ -31,6 +35,7 @@ def generate_graph_image(graph):
         font_size=8
     )
 
+    # Save the image and free up memory
     output_file = "reports/network_graph.png"
 
     plt.savefig(

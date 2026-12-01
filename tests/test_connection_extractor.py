@@ -23,3 +23,20 @@ def test_grouping():
 # Packets without an IP layer are skipped
 def test_non_ip_skipped():
     assert extract_connections([Ether()]) == []
+
+
+# Only SYN packets without ACK count as connection attempts
+def test_syn_count():
+    packets = [
+        Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(dport=22, flags="S"),
+        Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(dport=22, flags="A"),
+        Ether() / IP(src="10.0.0.2", dst="10.0.0.1") / TCP(dport=50000, flags="SA")
+    ]
+
+    connections = extract_connections(packets)
+
+    attempt = [c for c in connections if c["port"] == 22][0]
+    reply = [c for c in connections if c["port"] == 50000][0]
+
+    assert attempt["syns"] == 1
+    assert reply["syns"] == 0

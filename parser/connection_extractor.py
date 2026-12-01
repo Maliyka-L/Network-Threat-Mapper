@@ -5,6 +5,10 @@ Groups packets into connections.
 from scapy.all import IP, IPv6, TCP, UDP, ICMP
 
 
+SYN = 0x02
+ACK = 0x10
+
+
 # Build a list of connections from packets
 def extract_connections(packets):
 
@@ -21,10 +25,14 @@ def extract_connections(packets):
         else:
             continue
 
+        syn = False
+
         # Work out the protocol and destination port
         if packet.haslayer(TCP):
             protocol = "TCP"
             port = packet[TCP].dport
+            flags = int(packet[TCP].flags)
+            syn = bool(flags & SYN) and not flags & ACK
         elif packet.haslayer(UDP):
             protocol = "UDP"
             port = packet[UDP].dport
@@ -45,12 +53,16 @@ def extract_connections(packets):
                 "protocol": protocol,
                 "port": port,
                 "packets": 0,
-                "bytes": 0
+                "bytes": 0,
+                "syns": 0
             }
 
-        # Count packets and bytes
+        # Count packets, bytes and new connection attempts
         connections[key]["packets"] += 1
         connections[key]["bytes"] += len(packet)
+
+        if syn:
+            connections[key]["syns"] += 1
 
     # Busiest connections first
     return sorted(

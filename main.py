@@ -6,31 +6,35 @@ Entry point for the application.
 
 import argparse
 
-from parser.statistics import get_protocol_statistics
 from parser.pcap_loader import load_pcap
 from parser.connection_extractor import extract_connections
+from parser.statistics import get_protocol_statistics
 from parser.host_classifier import classify_host
 from parser.top_talkers import get_top_talkers
 from parser.port_analysis import get_top_ports
 
-from reports.anonymised_export import anonymise_alerts
-from utils.anonymiser import Anonymiser
-
 from detections.unusual_ports import detect_unusual_ports
 from detections.cleartext_protocols import detect_cleartext_protocols
 from detections.port_scan import detect_port_scans
-from detections.risk_score import calculate_risk_score
 from detections.brute_force import detect_brute_force
-from detections.alert_summary import get_alert_summary
 from detections.mitre_mapping import add_mitre_mappings
+from detections.alert_summary import get_alert_summary
+from detections.risk_score import calculate_risk_score, get_risk_level
+
+from reports.anonymised_export import anonymise_alerts
 from reports.json_export import export_json
 from reports.executive_summary import generate_summary
 from reports.text_report import save_text_report
+
 from network.graph_builder import build_graph
 from network.graph_export import export_graph
 from network.graph_visualiser import generate_graph_image
-from dashboard.dashboard_data import build_dashboard_data
-from reports.anonymised_export import anonymise_alerts
+
+from utils.anonymiser import Anonymiser
+
+# Alerts shown on screen before the rest go to the report
+MAX_ALERTS_SHOWN = 10
+
 
 # Read the command line options
 def get_arguments():
@@ -58,6 +62,13 @@ def get_arguments():
     )
 
     return arg_parser.parse_args()
+
+
+# Print a section heading
+def print_heading(title):
+
+    print(title)
+    print("-" * 25)
 
 
 # Display connections as a table
@@ -92,9 +103,48 @@ def print_connections(connections):
         )
 
 
+# Display one alert on a single line
+def format_alert(alert):
+
+    mitre = f"{alert['mitre_id']} ({alert['mitre_name']})"
+
+    if alert["type"] == "Port Scan":
+        detail = (
+            f"Port Scan | {alert['source']} -> {alert['destination']} "
+            f"({alert['ports']} ports)"
+        )
+
+    elif alert["type"] == "Brute Force":
+        detail = (
+            f"{alert['protocol']} brute force | {alert['source']} -> "
+            f"{alert['destination']} ({alert['attempts']} attempts)"
+        )
+
+    elif alert["type"] == "Cleartext Protocol":
+        detail = (
+            f"{alert['protocol']} traffic | {alert['source']} "
+            f"({alert['destinations']} destinations)"
+        )
+
+    else:
+        detail = (
+            f"{alert['type']} {alert['port']} | {alert['source']} -> "
+            f"{alert['destination']}"
+        )
+
+    return f"[{alert['severity']}] {detail} | MITRE: {mitre}"
+
+
 def main():
 
     args = get_arguments()
+
+    # One anonymiser so labels match everywhere
+    anonymiser = Anonymiser()
+
+    # Hide real addresses on screen if asked
+    def show(address):
+        return anonymiser.ip(address) if args.anonymise else address
 
     # Load packets from the capture
     packets = load_pcap(args.pcap_file)
@@ -109,8 +159,7 @@ def main():
     # Calculate protocol statistics
     protocol_stats = get_protocol_statistics(connections)
 
-    print("Protocol Statistics")
-    print("-" * 25)
+    print_heading("Protocol Statistics")
 
     for protocol, count in protocol_stats.items():
         print(f"{protocol}: {count:,} packets")
@@ -123,179 +172,94 @@ def main():
 
     for connection in connections:
 
-        if classify_host(connection["src"]) == "INTERNAL":
-            internal_hosts.add(connection["src"])
-        else:
-            external_hosts.add(connection["src"])
+        for host in (connection["src"], connection["dst"]):
 
-        if classify_host(connection["dst"]) == "INTERNAL":
-            internal_hosts.add(connection["dst"])
-        else:
-            external_hosts.add(connection["dst"])
+            if classify_host(host) == "INTERNAL":
+                internal_hosts.add(host)
+            else:
+                external_hosts.add(host)
 
-    print("Host Summary")
-    print("-" * 25)
+    print_heading("Host Summary")
     print(f"Internal Hosts: {len(internal_hosts)}")
     print(f"External Hosts: {len(external_hosts)}")
     print()
 
     # Identify the hosts generating the most traffic
-    top_talkers = get_top_talkers(connections)
+    print_heading("Top Talkers")
 
-    if args.anonymise:
-
-        anonymiser = Anonymiser()
-
-        anonymised_talkers = []
-
-        for host, packet_count in top_talkers[:5]:
-
-            anonymised_host = anonymiser.ip(host)
-
-            anonymised_talkers.append(
-                (anonymised_host, packet_count)
-            )
-
-        top_talkers = anonymised_talkers
-
-    print("Top Talkers")
-    print("-" * 25)
-
-    for host, packet_count in top_talkers[:5]:
-        print(f"{host}: {packet_count:,} packets")
+    for host, packet_count in get_top_talkers(connections)[:5]:
+        print(f"{show(host)}: {packet_count:,} packets")
 
     print()
 
     # Analyse most common ports
-    top_ports = get_top_ports(connections)
+    print_heading("Top Ports")
 
-    print("Top Ports")
-    print("-" * 25)
-
-    for port, count in top_ports[:5]:
+    for port, count in get_top_ports(connections)[:5]:
         print(f"{port}: {count} connections")
 
     print()
 
     # Run threat detections
     alerts = []
-
-    alerts.extend(
-        detect_unusual_ports(connections)
-    )
-
-    alerts.extend(
-        detect_cleartext_protocols(connections)
-    )
-
-    alerts.extend(
-        detect_port_scans(connections)
-    )
-
-    alerts.extend(
-        detect_brute_force(connections)
-    )
+    alerts.extend(detect_unusual_ports(connections))
+    alerts.extend(detect_cleartext_protocols(connections))
+    alerts.extend(detect_port_scans(connections))
+    alerts.extend(detect_brute_force(connections))
 
     alerts = add_mitre_mappings(alerts)
 
-    print("Threat Alerts")
-    print("-" * 25)
+    # Exports are always anonymised
+    safe_alerts = anonymise_alerts(alerts, anonymiser)
+    display_alerts = safe_alerts if args.anonymise else alerts
+
+    print_heading("Threat Alerts")
 
     if not alerts:
-
         print("No threats detected")
 
-    else:
+    for alert in display_alerts[:MAX_ALERTS_SHOWN]:
+        print(format_alert(alert))
 
-        for alert in alerts[:5]:
-
-            mitre = (
-            f"{alert['mitre_id']} "
-            f"({alert['mitre_name']})"
-            )
-
-        if alert["type"] == "Port Scan":
-
-            print(
-                f"[{alert['severity']}] "
-                f"{alert['type']} "
-                f"| MITRE: {mitre} "
-                f"| {alert['source']} -> "
-                f"{alert['destination']}"
-            )
-
-        elif alert["type"] == "Brute Force":
-
-            print(
-                f"[{alert['severity']}] "
-                f"{alert['protocol']} brute force "
-                f"| MITRE: {mitre}"
-            )
-
-        elif alert["type"] == "Cleartext Protocol":
-
-            print(
-                f"[{alert['severity']}] "
-                f"{alert['protocol']} traffic "
-                f"| MITRE: {mitre}"
-            )
-
-        else:
-
-            print(
-                f"[{alert['severity']}] "
-                f"{alert['type']} "
-                f"| MITRE: {mitre}"
-            )
-
-    print()
+    if len(alerts) > MAX_ALERTS_SHOWN:
+        print(f"... and {len(alerts) - MAX_ALERTS_SHOWN} more in the JSON report")
 
     print()
 
     summary = get_alert_summary(alerts)
-    print("Alert Summary")
-    print("-" * 25)
+
+    # Count alerts by severity
+    print_heading("Alert Summary")
     print(f"HIGH: {summary['HIGH']}")
     print(f"MEDIUM: {summary['MEDIUM']}")
     print(f"LOW: {summary['LOW']}")
     print()
 
-    summary = get_alert_summary(alerts)
-
+    # Calculate risk score
     risk_score = calculate_risk_score(alerts)
 
+    print_heading("Risk Score")
+    print(f"Score: {risk_score}/100")
+    print(f"Risk Level: {get_risk_level(risk_score)}")
+    print()
+
+    # Export findings for the dashboard
     report_data = {
-    "packet_count": len(packets),
-    "connection_count": len(connections),
-    "alerts": anonymise_alerts(alerts),
-    "alert_summary": summary,
-    "risk_score": risk_score
+        "packet_count": len(packets),
+        "connection_count": len(connections),
+        "protocol_stats": protocol_stats,
+        "alerts": safe_alerts,
+        "alert_summary": summary,
+        "risk_score": risk_score
     }
 
     output_file = export_json(report_data)
 
-    print("Export")
-    print("-" * 25)
+    print_heading("Export")
     print(f"JSON report saved: {output_file}")
     print()
 
-    # Calculate risk score
-
-    print("Risk Score")
-    print("-" * 25)
-    print(f"Score: {risk_score}/100")
-
-    if risk_score >= 70:
-        print("Risk Level: HIGH")
-
-    elif risk_score >= 30:
-        print("Risk Level: MEDIUM")
-
-    else:
-        print("Risk Level: LOW")
-
-    print()
-
+    # Create and save the executive summary
     executive_summary = generate_summary(
         len(packets),
         len(connections),
@@ -303,71 +267,36 @@ def main():
         risk_score
     )
 
-    print("Executive Summary")
-    print("-" * 25)
+    print_heading("Executive Summary")
     print(executive_summary)
     print()
 
-    print(executive_summary)
-    print()
+    report_file = save_text_report(executive_summary)
 
-    graph = build_graph(connections)
-
-    graph_file = export_graph(graph)
-    graph_image = generate_graph_image(graph)
-
-    print("Graph Visualisation")
-    print("-" * 25)
-    print(f"Image saved: {graph_image}")
-    print()
-
-    print("Graph Export")
-    print("-" * 25)
-    print(f"Graph saved: {graph_file}")
-    print()
-
-    print("Network Graph")
-    print("-" * 25)
-    print(f"Nodes: {len(graph['nodes'])}")
-    print(f"Edges: {len(graph['edges'])}")
-    print()
-
-    dashboard_data = build_dashboard_data(
-    risk_score,
-    len(packets),
-    len(connections),
-    summary,
-    graph
-)
-
-    print("Dashboard Data")
-    print("-" * 25)
-    print(dashboard_data)
-    print()
-
-    report_file = save_text_report(
-        executive_summary
-    )
-
-    print("Report Export")
-    print("-" * 25)
+    print_heading("Report Export")
     print(f"Text report saved: {report_file}")
     print()
 
-    # Select top connections for display
-    top_connections = connections[:args.top]
-
-    # Hide real IP addresses if asked
+    # Build the network graph, anonymised if asked
     if args.anonymise:
+        graph_connections = [anonymiser.connection(c) for c in connections]
+    else:
+        graph_connections = connections
 
-        anonymiser = Anonymiser()
+    graph = build_graph(graph_connections)
+    graph_file = export_graph(graph)
+    graph_image = generate_graph_image(graph)
 
-        top_connections = [
-            anonymiser.connection(connection)
-            for connection in top_connections
-        ]
+    print_heading("Network Graph")
+    print(f"Nodes: {len(graph['nodes'])}")
+    print(f"Edges: {len(graph['edges'])}")
+    print(f"Graph saved: {graph_file}")
+    print(f"Image saved: {graph_image}")
+    print()
 
     # Display connection table
+    top_connections = graph_connections[:args.top]
+
     print_connections(top_connections)
 
 

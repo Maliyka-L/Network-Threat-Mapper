@@ -2,13 +2,18 @@
 Detect possible brute force activity.
 """
 
+# Login services that attackers commonly target
 SENSITIVE_PORTS = {
     21: "FTP",
     22: "SSH",
     3389: "RDP"
 }
 
+# Attempts needed before an alert is raised
+ATTEMPT_THRESHOLD = 10
 
+
+# Find repeated login attempts to sensitive services
 def detect_brute_force(connections):
 
     alerts = []
@@ -17,11 +22,15 @@ def detect_brute_force(connections):
 
         port = connection["port"]
 
+        # Skip anything that isn't a login service
         if port not in SENSITIVE_PORTS:
             continue
 
-        # Large packet counts may indicate repeated attempts
-        if connection["packets"] >= 50:
+        # Each SYN is a separate login connection attempt
+        attempts = connection.get("syns", 0)
+
+        # Raise an alert when there are too many attempts
+        if attempts >= ATTEMPT_THRESHOLD:
 
             alerts.append({
                 "severity": "HIGH",
@@ -30,7 +39,7 @@ def detect_brute_force(connections):
                 "source": connection["src"],
                 "destination": connection["dst"],
                 "port": port,
-                "attempts": connection["packets"]
+                "attempts": attempts
             })
 
     return alerts
