@@ -7,7 +7,7 @@ Part of my cyber security portfolio, alongside [ThreatHunter SIEM](https://githu
 ## Features
 
 - **Traffic analysis:** protocol statistics, internal vs external hosts, top talkers and top ports
-- **Threat detection:** port scans, brute force attempts, beaconing, cleartext protocols and suspicious ports
+- **Threat detection:** port scans, brute force attempts, beaconing, suspicious DNS, cleartext protocols and suspicious ports
 - **MITRE ATT&CK mapping:** every alert is tagged with its technique ID
 - **Risk scoring:** a 0–100 score with an overall LOW / MEDIUM / HIGH rating
 - **Reporting:** JSON findings, a text executive summary and network graph data and image
@@ -22,6 +22,7 @@ Part of my cyber security portfolio, alongside [ThreatHunter SIEM](https://githu
 | Brute Force | 10 or more separate connection attempts to FTP, SSH or RDP | HIGH | [T1110 Brute Force](https://attack.mitre.org/techniques/T1110/) |
 | Cleartext Protocol | A host uses FTP, Telnet or HTTP (one alert per host and protocol) | MEDIUM | [T1040 Network Sniffing](https://attack.mitre.org/techniques/T1040/) |
 | Beaconing | 5 or more connections to the same host and port at a steady interval (10 seconds or more apart, under 20% variation) | MEDIUM | [T1071 Application Layer Protocol](https://attack.mitre.org/techniques/T1071/) |
+| Suspicious DNS | DNS lookups with very long or random-looking subdomains, or 30 or more different subdomains of one domain from the same host (signs of DNS tunnelling or generated domains) | MEDIUM | [T1071.004 Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) |
 | Unusual Port | Traffic to ports commonly used by malware and reverse shells (1337, 4444, 5555, 31337) | LOW | [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) |
 
 Only TCP SYN packets without ACK count as connection attempts, so normal replies from DNS servers and websites to random ephemeral ports are not mistaken for scans.
@@ -34,6 +35,8 @@ flowchart LR
     B --> C[connection_extractor]
     C --> D[Traffic analysis<br>statistics, hosts,<br>top talkers, ports]
     C --> E[Detections<br>port scan, brute force,<br>beaconing, cleartext,<br>unusual ports]
+    B --> K[dns_extractor] --> L[Suspicious DNS<br>detection]
+    L --> F
     E --> F[MITRE mapping]
     F --> G[Risk score]
     G --> H[Reports<br>JSON, text summary]
@@ -164,7 +167,7 @@ Packet captures can contain sensitive information about a network. Capture files
 ## Roadmap
 
 - [x] Beaconing detection (regular connections to the same host, a sign of command and control)
-- [ ] Suspicious DNS detection (long or random-looking domains, possible DNS tunnelling)
+- [x] Suspicious DNS detection (long or random-looking domains, possible DNS tunnelling)
 - [ ] Send alerts to [ThreatHunter SIEM](https://github.com/Maliyka-L/ThreatHunter_SIEM)
 - [ ] UDP scan detection
 

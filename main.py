@@ -12,12 +12,14 @@ from parser.statistics import get_protocol_statistics
 from parser.host_classifier import classify_host
 from parser.top_talkers import get_top_talkers
 from parser.port_analysis import get_top_ports
+from parser.dns_extractor import extract_dns_queries
 
 from detections.unusual_ports import detect_unusual_ports
 from detections.cleartext_protocols import detect_cleartext_protocols
 from detections.port_scan import detect_port_scans
 from detections.brute_force import detect_brute_force
 from detections.beaconing import detect_beaconing
+from detections.suspicious_dns import detect_suspicious_dns
 from detections.mitre_mapping import add_mitre_mappings
 from detections.alert_summary import get_alert_summary
 from detections.risk_score import calculate_risk_score, get_risk_level
@@ -128,6 +130,12 @@ def format_alert(alert):
             f"{alert['connections']} connections)"
         )
 
+    elif alert["type"] == "Suspicious DNS":
+        detail = (
+            f"Suspicious DNS | {alert['source']} -> {alert['domain']} "
+            f"({alert['reason']})"
+        )
+
     elif alert["type"] == "Cleartext Protocol":
         detail = (
             f"{alert['protocol']} traffic | {alert['source']} "
@@ -215,6 +223,7 @@ def main():
     alerts.extend(detect_port_scans(connections))
     alerts.extend(detect_brute_force(connections))
     alerts.extend(detect_beaconing(connections))
+    alerts.extend(detect_suspicious_dns(extract_dns_queries(packets)))
 
     alerts = add_mitre_mappings(alerts)
 

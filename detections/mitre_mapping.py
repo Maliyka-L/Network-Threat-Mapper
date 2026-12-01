@@ -23,6 +23,10 @@ MITRE_MAPPINGS = {
     "Beaconing": {
         "technique": "T1071",
         "name": "Application Layer Protocol"
+    },
+    "Suspicious DNS": {
+        "technique": "T1071.004",
+        "name": "Application Layer Protocol: DNS"
     }
 }
 
