@@ -17,6 +17,7 @@ from detections.unusual_ports import detect_unusual_ports
 from detections.cleartext_protocols import detect_cleartext_protocols
 from detections.port_scan import detect_port_scans
 from detections.brute_force import detect_brute_force
+from detections.beaconing import detect_beaconing
 from detections.mitre_mapping import add_mitre_mappings
 from detections.alert_summary import get_alert_summary
 from detections.risk_score import calculate_risk_score, get_risk_level
@@ -120,6 +121,13 @@ def format_alert(alert):
             f"{alert['destination']} ({alert['attempts']} attempts)"
         )
 
+    elif alert["type"] == "Beaconing":
+        detail = (
+            f"Beaconing | {alert['source']} -> {alert['destination']}:"
+            f"{alert['port']} (every {alert['interval']}s, "
+            f"{alert['connections']} connections)"
+        )
+
     elif alert["type"] == "Cleartext Protocol":
         detail = (
             f"{alert['protocol']} traffic | {alert['source']} "
@@ -206,6 +214,7 @@ def main():
     alerts.extend(detect_cleartext_protocols(connections))
     alerts.extend(detect_port_scans(connections))
     alerts.extend(detect_brute_force(connections))
+    alerts.extend(detect_beaconing(connections))
 
     alerts = add_mitre_mappings(alerts)
 

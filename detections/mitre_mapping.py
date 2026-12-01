@@ -19,6 +19,10 @@ MITRE_MAPPINGS = {
     "Unusual Port": {
         "technique": "T1571",
         "name": "Non-Standard Port"
+    },
+    "Beaconing": {
+        "technique": "T1071",
+        "name": "Application Layer Protocol"
     }
 }
 

@@ -54,15 +54,18 @@ def extract_connections(packets):
                 "port": port,
                 "packets": 0,
                 "bytes": 0,
-                "syns": 0
+                "syns": 0,
+                "syn_times": []
             }
 
         # Count packets, bytes and new connection attempts
         connections[key]["packets"] += 1
         connections[key]["bytes"] += len(packet)
 
+        # Record when each new connection attempt started
         if syn:
             connections[key]["syns"] += 1
+            connections[key]["syn_times"].append(float(packet.time))
 
     # Busiest connections first
     return sorted(

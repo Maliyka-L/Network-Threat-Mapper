@@ -40,3 +40,15 @@ def test_syn_count():
 
     assert attempt["syns"] == 1
     assert reply["syns"] == 0
+
+
+# Each connection attempt keeps its start time
+def test_syn_times():
+    first = Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(dport=443, flags="S")
+    second = Ether() / IP(src="10.0.0.1", dst="10.0.0.2") / TCP(dport=443, flags="S")
+    first.time = 100
+    second.time = 160
+
+    connections = extract_connections([first, second])
+
+    assert connections[0]["syn_times"] == [100.0, 160.0]
