@@ -78,12 +78,23 @@
             color: white;
         }
 
-        .severity-high {
+        .badge {
             color: white;
-            background: #dc2626;
             padding: 5px 10px;
             border-radius: 6px;
             font-weight: bold;
+        }
+
+        .badge-high {
+            background: #dc2626;
+        }
+
+        .badge-medium {
+            background: #f59e0b;
+        }
+
+        .badge-low {
+            background: #16a34a;
         }
 
         footer {
@@ -121,7 +132,7 @@
 
     <div class="card">
         <h3>Risk Level</h3>
-        <div class="value high">
+        <div class="value {{ dashboard.risk_level | lower }}">
             {{ dashboard.risk_level }}
         </div>
     </div>
@@ -156,6 +167,7 @@
     <tr>
         <th>Severity</th>
         <th>Alert Type</th>
+        <th>Source</th>
         <th>MITRE</th>
     </tr>
 
@@ -163,23 +175,27 @@
     <tr>
 
         <td>
-            <span class="severity-high">
+            <span class="badge badge-{{ alert.severity | lower }}">
                 {{ alert.severity }}
             </span>
         </td>
 
         <td>{{ alert.type }}</td>
 
+        <td>{{ alert.source or "-" }}</td>
+
         <td>
-            {% if alert.mitre %}
-                {{ alert.mitre }}
-            {% elif alert.mitre_id %}
-                {{ alert.mitre_id }}
+            {% if alert.mitre_id %}
+                {{ alert.mitre_id }} ({{ alert.mitre_name }})
             {% else %}
                 N/A
             {% endif %}
         </td>
 
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">No threats detected</td>
     </tr>
     {% endfor %}
 
@@ -201,25 +217,27 @@
 
 const ctx = document.getElementById('protocolChart');
 
+const protocolStats = {{ dashboard.protocol_stats | tojson }};
+
+// Keep the same colour for each protocol
+const protocolColours = {
+    TCP: '#2563eb',
+    UDP: '#16a34a',
+    ICMP: '#dc2626',
+    OTHER: '#6b7280'
+};
+
+const protocols = Object.keys(protocolStats);
+
 new Chart(ctx, {
     type: 'doughnut',
     data: {
-        labels: [
-            'TCP',
-            'UDP',
-            'ICMP'
-        ],
+        labels: protocols,
         datasets: [{
-            data: [
-                13847,
-                14591,
-                6
-            ],
-            backgroundColor: [
-                '#2563eb',
-                '#16a34a',
-                '#dc2626'
-            ]
+            data: Object.values(protocolStats),
+            backgroundColor: protocols.map(
+                protocol => protocolColours[protocol] || '#9ca3af'
+            )
         }]
     },
     options: {

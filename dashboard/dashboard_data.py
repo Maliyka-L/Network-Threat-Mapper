@@ -2,22 +2,19 @@
 Dashboard data builder.
 """
 
+from detections.risk_score import get_risk_level
 
-def build_dashboard_data(
-    risk_score,
-    packet_count,
-    connection_count,
-    alert_summary,
-    graph
-):
+
+# Pick out the values shown on the dashboard cards
+def build_dashboard_data(findings):
+
+    risk_score = findings["risk_score"]
 
     return {
         "risk_score": risk_score,
-        "packet_count": packet_count,
-        "connection_count": connection_count,
-        "high_alerts": alert_summary["HIGH"],
-        "medium_alerts": alert_summary["MEDIUM"],
-        "low_alerts": alert_summary["LOW"],
-        "nodes": len(graph["nodes"]),
-        "edges": len(graph["edges"])
+        "risk_level": get_risk_level(risk_score),
+        "packets": findings["packet_count"],
+        "connections": findings["connection_count"],
+        "alerts": len(findings["alerts"]),
+        "protocol_stats": findings.get("protocol_stats", {})
     }
