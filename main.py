@@ -13,6 +13,7 @@ from parser.host_classifier import classify_host
 from parser.top_talkers import get_top_talkers
 from parser.port_analysis import get_top_ports
 
+from reports.anonymised_export import anonymise_alerts
 from utils.anonymiser import Anonymiser
 
 from detections.unusual_ports import detect_unusual_ports
@@ -29,6 +30,7 @@ from network.graph_builder import build_graph
 from network.graph_export import export_graph
 from network.graph_visualiser import generate_graph_image
 from dashboard.dashboard_data import build_dashboard_data
+from reports.anonymised_export import anonymise_alerts
 
 # Read the command line options
 def get_arguments():
@@ -265,7 +267,7 @@ def main():
     report_data = {
     "packet_count": len(packets),
     "connection_count": len(connections),
-    "alerts": alerts,
+    "alerts": anonymise_alerts(alerts),
     "alert_summary": summary,
     "risk_score": risk_score
     }
