@@ -28,6 +28,7 @@ from reports.anonymised_export import anonymise_alerts
 from reports.json_export import export_json
 from reports.executive_summary import generate_summary
 from reports.text_report import save_text_report
+from reports.siem_export import export_siem_alerts
 
 from network.graph_builder import build_graph
 from network.graph_export import export_graph
@@ -273,8 +274,13 @@ def main():
 
     output_file = export_json(report_data)
 
+    # Export real addresses for threat intelligence in the SIEM
+    capture_start = packets[0].time if len(packets) else None
+    siem_file = export_siem_alerts(alerts, capture_start)
+
     print_heading("Export")
     print(f"JSON report saved: {output_file}")
+    print(f"SIEM alerts saved: {siem_file}")
     print()
 
     # Create and save the executive summary

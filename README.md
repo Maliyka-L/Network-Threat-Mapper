@@ -12,6 +12,7 @@ Part of my cyber security portfolio, alongside [ThreatHunter SIEM](https://githu
 - **Risk scoring:** a 0–100 score with an overall LOW / MEDIUM / HIGH rating
 - **Reporting:** JSON findings, a text executive summary and network graph data and image
 - **Dashboard:** a Flask web page with summary cards, an alert table and a protocol chart
+- **SIEM integration:** alerts are exported in [ThreatHunter SIEM](https://github.com/Maliyka-L/ThreatHunter_SIEM)'s alert format, so they appear alongside its other modules with threat intelligence and case management
 - **Privacy:** exported alerts are always anonymised, and `--anonymise` hides real IP addresses in the console output too
 
 ## Detections
@@ -42,6 +43,7 @@ flowchart LR
     G --> H[Reports<br>JSON, text summary]
     C --> I[Network graph<br>JSON, PNG]
     H --> J[Flask dashboard]
+    G --> S[SIEM export] --> T[ThreatHunter SIEM]
     U[Anonymiser] -.-> H
     U -.-> I
 ```
@@ -100,7 +102,8 @@ python main.py path/to/capture.pcapng --anonymise
 
 Output files are saved to the `reports/` folder:
 
-- `findings.json`: alerts, summary and risk score
+- `findings.json`: alerts, summary and risk score (anonymised)
+- `siem_alerts.json`: alerts in ThreatHunter SIEM's format (real addresses, for threat intelligence)
 - `executive_summary.txt`: text summary
 - `network_graph.json` and `network_graph.png`: network graph
 
@@ -110,13 +113,36 @@ To view the dashboard, run the analysis first, then:
 python dashboard/app.py
 ```
 
-Then open http://127.0.0.1:5000 in your browser.
+Then open http://127.0.0.1:5002 in your browser.
 
 Run the tests with:
 
 ```bash
 pytest
 ```
+
+## ThreatHunter SIEM Integration
+
+Each run also saves `reports/siem_alerts.json`, with every alert converted to the SIEM's standard format:
+
+| Field | Value |
+|---|---|
+| `source` | `network_threat_mapper` |
+| `time` | Start of the capture |
+| `ip` | The address to investigate: the destination for beaconing and unusual ports, otherwise the source |
+| `type` | The detection, such as `port_scan` or `beaconing` |
+| `severity` | `low`, `medium` or `high` |
+| `reason` | What was detected |
+| `mitre` | MITRE ATT&CK technique ID |
+
+To show the alerts in ThreatHunter SIEM, point it at this file before starting it:
+
+```bash
+$env:SIEM_NETWORK_ALERTS="C:\path\to\Network-Threat-Mapper\reports\siem_alerts.json"   # Windows PowerShell
+python app.py
+```
+
+The SIEM then enriches the IP addresses with threat intelligence and can open cases in Investigation Manager for high severity alerts. This file keeps real IP addresses so threat intelligence lookups work, so it is excluded from the repository by `.gitignore`.
 
 ## Screenshots
 
@@ -168,7 +194,7 @@ Packet captures can contain sensitive information about a network. Capture files
 
 - [x] Beaconing detection (regular connections to the same host, a sign of command and control)
 - [x] Suspicious DNS detection (long or random-looking domains, possible DNS tunnelling)
-- [ ] Send alerts to [ThreatHunter SIEM](https://github.com/Maliyka-L/ThreatHunter_SIEM)
+- [x] Send alerts to [ThreatHunter SIEM](https://github.com/Maliyka-L/ThreatHunter_SIEM)
 - [ ] UDP scan detection
 
 ## Licence
