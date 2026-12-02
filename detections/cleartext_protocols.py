@@ -9,6 +9,9 @@ CLEAR_TEXT_PORTS = {
     80: "HTTP"
 }
 
+# Packets needed after the SYN before it counts as real use
+MIN_DATA_PACKETS = 3
+
 
 # Find hosts using unencrypted protocols
 def detect_cleartext_protocols(connections):
@@ -22,6 +25,10 @@ def detect_cleartext_protocols(connections):
 
         # Skip encrypted or unknown traffic
         if port not in CLEAR_TEXT_PORTS:
+            continue
+
+        # Skip scan probes that never exchanged any data
+        if connection["packets"] - connection.get("syns", 0) < MIN_DATA_PACKETS:
             continue
 
         key = (connection["src"], port)

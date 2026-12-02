@@ -27,7 +27,7 @@ def test_single_session_ignored():
 # HTTP to many sites from one host gives one alert
 def test_cleartext_grouped():
     connections = [
-        make_connection("192.168.1.10", f"93.184.216.{n}", 80)
+        make_connection("192.168.1.10", f"93.184.216.{n}", 80, 10, 1)
         for n in range(15)
     ]
 
@@ -35,6 +35,24 @@ def test_cleartext_grouped():
 
     assert len(alerts) == 1
     assert alerts[0]["destinations"] == 15
+
+
+# Scan probes to cleartext ports are not real use
+def test_cleartext_scan_probes_ignored():
+    connections = [
+        make_connection("192.168.1.10", "192.168.1.1", 21, 1, 1),
+        make_connection("192.168.1.10", "192.168.1.1", 23, 2, 2),
+        make_connection("192.168.1.10", "192.168.1.1", 80, 2, 1)
+    ]
+
+    assert detect_cleartext_protocols(connections) == []
+
+
+# Traffic already flowing when the capture started still counts
+def test_cleartext_without_syn():
+    alerts = detect_cleartext_protocols([make_connection("192.168.1.10", "192.168.1.1", 80, 6, 0)])
+
+    assert alerts[0]["protocol"] == "HTTP"
 
 
 # Known suspicious ports are flagged

@@ -14,11 +14,7 @@ def extract_dns_queries(packets):
 
     for packet in packets:
 
-        # Only look at DNS questions, not answers
-        if not packet.haslayer(DNSQR) or packet[DNS].qr != 0:
-            continue
-
-        # Skip multicast DNS and other non-standard ports
+        # Get the destination port, skipping packets without one
         if packet.haslayer(UDP):
             port = packet[UDP].dport
         elif packet.haslayer(TCP):
@@ -26,7 +22,14 @@ def extract_dns_queries(packets):
         else:
             continue
 
+        # Skip multicast DNS, LLMNR and other non-standard ports
         if port != DNS_PORT:
+            continue
+
+        # Only look at DNS questions, not answers
+        dns = packet.getlayer(DNS)
+
+        if dns is None or dns.qr != 0 or not packet.haslayer(DNSQR):
             continue
 
         # Get the address that made the lookup
