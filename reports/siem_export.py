@@ -26,7 +26,10 @@ def describe(alert):
     alert_type = alert["type"]
 
     if alert_type == "Port Scan":
-        return f"Connection attempts to {alert['ports']} ports on {alert['destination']}."
+        return (
+            f"{alert.get('protocol', 'TCP')} connection attempts to "
+            f"{alert['ports']} ports on {alert['destination']}."
+        )
 
     if alert_type == "Brute Force":
         return (

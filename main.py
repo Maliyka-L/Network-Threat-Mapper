@@ -114,8 +114,8 @@ def format_alert(alert):
 
     if alert["type"] == "Port Scan":
         detail = (
-            f"Port Scan | {alert['source']} -> {alert['destination']} "
-            f"({alert['ports']} ports)"
+            f"{alert['protocol']} Port Scan | {alert['source']} -> "
+            f"{alert['destination']} ({alert['ports']} ports)"
         )
 
     elif alert["type"] == "Brute Force":
