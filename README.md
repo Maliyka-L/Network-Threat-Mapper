@@ -21,7 +21,7 @@ Part of my cyber security portfolio, alongside [ThreatHunter SIEM](https://githu
 |---|---|---|---|
 | Port Scan | One source sends connection attempts to 10 or more ports on the same host: TCP SYN packets, or small UDP probes (3 packets or fewer) to service ports below 32768 | HIGH | [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/) |
 | Brute Force | 10 or more separate connection attempts to FTP, SSH or RDP | HIGH | [T1110 Brute Force](https://attack.mitre.org/techniques/T1110/) |
-| Cleartext Protocol | A host uses FTP, Telnet or HTTP (one alert per host and protocol) | MEDIUM | [T1040 Network Sniffing](https://attack.mitre.org/techniques/T1040/) |
+| Cleartext Protocol | A host exchanges data over FTP, Telnet or HTTP, ignoring scan probes that never send data (one alert per host and protocol) | MEDIUM | [T1040 Network Sniffing](https://attack.mitre.org/techniques/T1040/) |
 | Beaconing | 5 or more connections to the same host and port at a steady interval (10 seconds or more apart, under 20% variation) | MEDIUM | [T1071 Application Layer Protocol](https://attack.mitre.org/techniques/T1071/) |
 | Suspicious DNS | DNS lookups with very long or random-looking subdomains, or 30 or more different subdomains of one domain from the same host (signs of DNS tunnelling or generated domains) | MEDIUM | [T1071.004 Application Layer Protocol: DNS](https://attack.mitre.org/techniques/T1071/004/) |
 | Unusual Port | Traffic to ports commonly used by malware and reverse shells (1337, 4444, 5555, 31337) | LOW | [T1571 Non-Standard Port](https://attack.mitre.org/techniques/T1571/) |
@@ -146,6 +146,10 @@ The SIEM then enriches the IP addresses with threat intelligence and can open ca
 
 ## Screenshots
 
+**Authorised Nmap scan of my own router, used to test the detections**
+
+![Nmap scan test](screenshots/commit-37-nmap-scan-test.png)
+
 **Dashboard**
 
 ![Dashboard](screenshots/commit-31-dashboard-live-data.png)
@@ -187,6 +191,8 @@ I built the project in small commits, with a screenshot of the output at each st
 | ![Before](screenshots/commit-15-mitre-mapping.png) | ![After](screenshots/commit-30-detection-tuning.png) |
 
 8. **New detections and SIEM integration (commits 33–36):** added beaconing detection, suspicious DNS detection and UDP scan detection, each with unit tests, and exported alerts to ThreatHunter SIEM so they go through its threat intelligence and case management.
+
+9. **Testing against real attacks (commit 37):** I ran authorised TCP and UDP Nmap scans against my own router and captured the traffic. Both scans were detected as HIGH Port Scan alerts. The test also exposed two issues, which I fixed: the DNS extractor crashed on LLMNR packets, and scan probes to ports 21, 23 and 80 were wrongly reported as cleartext protocol use.
 
 ## Privacy
 
